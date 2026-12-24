@@ -1,0 +1,71 @@
+/* Keyring editor chrome. The main editor supplies the active theme variables. */
+:root {
+  --head:48px;
+  --line:var(--ui-line);
+  --soft:var(--ui-soft);
+  --p:var(--ui-accent);
+  font-family:var(--sans);
+  color:var(--ui-text);
+}
+body, header, aside, .mobile, #library .libraryTitle, #library .finder,
+#catalogDialog, #out, #out #outClose {
+  background:var(--ui-surface);
+  color:var(--ui-text);
+  border-color:var(--line);
+}
+header { padding-inline:12px }
+.brand {font:850 13px/1 var(--sans);letter-spacing:-.035em}
+.brand svg {display:none}
+.brand::after {content:"EDITOR";font:700 9px var(--mono);color:var(--p);letter-spacing:.1em}
+.project {font:700 10px var(--mono);letter-spacing:.03em;text-transform:uppercase;border-color:var(--line)}
+#backTemplates {color:var(--ui-text);order:1}
+header .grow {order:0}
+header button {order:2}
+header .divider {order:2}
+#png, #modes [aria-pressed=true], #out button.currentGif, #inFrame {
+  background:var(--ui-text);color:var(--ui-surface);border-color:var(--ui-text);
+}
+#png {height:32px;min-height:30px;padding-inline:11px}
+#stage {background:var(--ui-bg)}
+button:not(.dot), .outline, select, input[type=text], .finder input, .finder select,
+.heading b, .method, #library .tile, #linksPanel, #settings input.hex,
+#partColors .colorField, #out button, #allParts .tile, #attachNotice,
+#thumb, #beadActions button, #swap button, .tile img {border-radius:3px}
+#catalogDialog, #out, .float {border-radius:4px}
+.float {background:var(--ui-glass);border:1px solid var(--line);box-shadow:0 4px 14px #211d1414}
+#modes button,.allTabs button,.note,.subtle,label small,#colorName,output,
+#delete,.method small,#modelSource,.emptyList,#bins h3>small,.tile:after,
+#childList button:last-child {color:var(--ui-muted)}
+#bins h3,.parts h3 {color:var(--p);font-size:11px;font-weight:750;letter-spacing:.02em}
+#bins h3>small,#count,#zoom,.heading b {font:700 10px var(--mono)}
+.heading {font-weight:850}
+#count {background:transparent;padding:0;color:var(--p)}
+#library .tile,.tile,.method,.outline,#seeAll,#swap button,#beadActions button {
+  background:var(--ui-surface);color:var(--ui-text);border-color:var(--line)
+}
+#library .tile {box-shadow:none}
+#seeAll,.allTabs button[aria-pressed=true],#photo,#follow,#attachNext {color:var(--p)}
+input[type=text],select,.finder input,.finder select,#linksPanel,
+#partColors .colorField,#out button,#thumb {
+  background:var(--ui-soft);color:var(--ui-text);border-color:var(--line)
+}
+input::placeholder {color:var(--ui-muted)}
+#partColors input.hex {background:var(--ui-surface)}
+#library #bins,#allParts,aside {scrollbar-color:var(--ui-line) transparent}
+#library .tile:hover,.method:hover,#layerTools button:hover,#out button:hover,
+button:hover:not(:disabled):not(.dot),#backTemplates:hover,#seeAll:hover {
+  color:var(--p);border-color:var(--ui-line-strong);background:var(--ui-hover)
+}
+#png:hover,#inFrame:hover,#out button.currentGif:hover,
+#modes button[aria-pressed=true]:hover {background:var(--p);color:var(--ui-surface)}
+.dot[aria-pressed=true],.dot:hover {box-shadow:0 0 0 2px var(--ui-surface),0 0 0 3.5px var(--p)}
+#out progress {accent-color:var(--p)}
+#partColors label:focus-within,.finder :focus-visible,:focus-visible {outline:2px solid var(--ui-focus);outline-offset:1px}
+#toast,#error {background:var(--ui-text);color:var(--ui-surface)}
+@media(max-width:900px){
+ header{padding-inline:6px}
+ #backTemplates{order:-1}
+ #png{padding-inline:7px}
+}
+
+

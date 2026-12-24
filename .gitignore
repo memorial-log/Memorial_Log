@@ -1,0 +1,10 @@
+# The published editors use data/keyring-studio.js and snowglobe/snowglobe.js.
+# Keep the editable sources and local build tools out of the Pages repository.
+/scripts/keyring/
+/snowglobe/src/
+# Shared photo controls are compiled into both editors above.
+/scripts/print-photo.js
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

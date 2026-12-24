@@ -13,6 +13,7 @@
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="styles/editor.css?v=20261003-cinema-metadata">
 
+  <style>:where(a.entry-card){display:inline-block}a.entry-card{color:inherit;text-decoration:none}</style>
 </head>
 <body>
   <section class="template-entry" id="templateEntry" aria-label="템플릿 선택">
@@ -24,7 +25,7 @@
       </header>
       <main class="entry-main">
         <aside class="entry-meta" aria-label="서비스 정보">
-          <span class="entry-count" id="templateCount">10 TEMPLATES</span>
+          <span class="entry-count" id="templateCount">13 TEMPLATES</span>
           <span class="entry-version" id="entryVersion">VERSION 0.1.2</span>
           <footer class="entry-credit"><span>© 2026 @gim. All rights reserved.</span></footer>
         </aside>
@@ -83,6 +84,23 @@
               <span class="entry-card-copy"><small>ARCHIVE FORMAT 10</small><strong>CASSETTE</strong><span>작은 테이프에 감아 두는 목소리와 오래 남을 장면</span><em>편집 열기 →</em></span>
               <span class="entry-spec" aria-hidden="true"><b>COMPACT CASSETTE</b><small>CASE + TAPE</small><i>COVER / TAPE / SET</i></span>
             </button>
+            <!-- SNOW GLOBE ENTRY: separate 3D editor page -->
+            <a class="entry-card entry-card-link" href="snowglobe/index.html">
+              <span class="entry-index">11</span>
+              <span class="entry-card-copy"><small>ARCHIVE FORMAT 11</small><strong>SNOW GLOBE</strong><span>눈결정 사이에 내 캐릭터를 아크릴로 세우는 겨울 스노우볼</span><em>편집 열기 →</em></span>
+              <span class="entry-spec" aria-hidden="true"><b>3D WATER BALL</b><small>ACRYLIC STAND</small><i>PNG / GIF / SHAKE GIF</i></span>
+            </a>
+            <!-- /SNOW GLOBE ENTRY -->
+            <button type="button" class="entry-card entry-card-link" id="keyringEntry" aria-haspopup="dialog" aria-controls="keyringEditor">
+              <span class="entry-index">12</span>
+              <span class="entry-card-copy"><small>ARCHIVE FORMAT 12</small><strong>KEYCHAIN</strong><span>사진과 문구, 작은 장식을 엮어 만드는 나만의 키체인</span><em>편집 열기 →</em></span>
+              <span class="entry-spec" aria-hidden="true"><b>3D KEYCHAIN</b><small>STRAP + CHARMS</small><i>JSON / PNG / GIF</i></span>
+            </button>
+            <a class="entry-card entry-card-link" href="calendar/index.html">
+              <span class="entry-index">13</span>
+              <span class="entry-card-copy"><small>ARCHIVE FORMAT 13</small><strong>CALENDAR</strong><span>한 해 또는 한 달을 사진과 문구로 채우는 나만의 달력</span><em>편집 열기 →</em></span>
+              <span class="entry-spec" aria-hidden="true"><b>YEAR / MONTH</b><small>SHEET + DESK</small><i>PNG / JSON / ZIP</i></span>
+            </a>
           </div>
         </section>
       </main>
@@ -820,6 +838,10 @@ Some journeys remain long after arrival.</p>
   <script src="data/editor-bundle-1.js?v=20261003-autumn-rollback" defer></script>
   <script src="data/editor-bundle-2.js?v=20260928-cassette-no-rules1" defer></script>
 
-<script src="scripts/ticket-editor.js?v=20261003-cinema-title-export" defer></script>
+  <script src="scripts/ticket-editor.js?v=20261224-template-count" defer></script>
+  <dialog id="keyringEditor" aria-label="키체인 편집기" style="width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;overflow:hidden">
+    <iframe title="키체인 편집기" id="keyringFrame" style="display:block;border:0;width:100%;height:100%"></iframe>
+  </dialog>
+  <script src="scripts/keyring-entry.js?v=keychain-photo-6" defer></script>
 </body>
 </html>

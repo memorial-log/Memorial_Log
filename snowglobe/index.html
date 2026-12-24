@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e8e6">
+  <title>SNOW GLOBE — 메모리얼 로그</title>
+  <meta name="description" content="투명 배경 이미지를 아크릴 스탠드로 세워 넣는 3D 워터볼 편집기">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&amp;family=Cinzel:wght@400;500;600;700&amp;family=Gothic+A1:wght@300;400;500;600;700&amp;family=Gowun+Batang:wght@400;700&amp;family=Gowun+Dodum&amp;family=Italianno&amp;family=M+PLUS+Rounded+1c:wght@300;400;500;700&amp;family=Nanum+Brush+Script&amp;family=Nanum+Pen+Script&amp;family=Noto+Serif+JP:wght@300;400;600;700&amp;family=Noto+Serif+KR:wght@300;400;600;700&amp;family=Song+Myung&amp;family=Zen+Kurenaido&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <!-- shared editor look (same file and version as the main editor, so it is already cached) -->
+  <link rel="stylesheet" href="../styles/editor.css?v=20261003-cinema-metadata">
+  <link rel="stylesheet" href="snowglobe.css?v=globe-credit-3">
+</head>
+<body class="sg-page">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><h1>MEMORIAL LOG</h1><p>EDITOR</p></div>
+      <div class="panel-toggles" aria-label="편집 패널 표시">
+        <button class="icon-btn panel-toggle" id="toggleLayersBtn" title="레이어 패널 접기" aria-label="레이어 패널 접기" aria-pressed="false">☷</button>
+        <button class="icon-btn panel-toggle" id="toggleInspectorBtn" title="속성 패널 접기" aria-label="속성 패널 접기" aria-pressed="false">◫</button>
+      </div>
+      <div class="document-state">
+        <strong id="documentName">SNOW GLOBE</strong>
+        <span id="saveNote">브라우저에 자동 저장</span>
+        <button id="seasonColorBtn" type="button" aria-controls="seasonColors" aria-label="겨울 색상 편집" title="겨울 색상 편집">
+          <i aria-hidden="true"></i><span>색상</span>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button class="btn text" id="openTemplateBtn" type="button">템플릿 선택</button>
+        <button class="btn text ui-theme-toggle" id="uiThemeBtn" type="button" aria-label="편집 UI 테마 전환">다크 모드</button>
+        <button class="btn import-json-action" id="loadJsonBtn" type="button" title="저장한 편집 데이터 JSON 불러오기">JSON 불러오기</button>
+        <input id="loadJsonInput" type="file" accept="application/json,.json" aria-label="편집 데이터 JSON 파일 선택" hidden>
+        <details class="export-menu" id="exportMenu">
+          <summary>내보내기</summary>
+          <div class="export-menu-popover">
+            <button class="btn secondary" id="saveJsonBtn" type="button"><strong>JSON</strong><span>편집 데이터 저장</span></button>
+            <button class="btn primary" id="pngBtn" type="button"><strong>PNG</strong><span id="pngSpec"></span></button>
+            <button class="btn secondary" id="gifIdleBtn" type="button"><strong>GIF 기본</strong><span id="idleSpec"></span></button>
+            <button class="btn secondary" id="gifShakeBtn" type="button"><strong>GIF 흔들기</strong><span id="shakeSpec"></span></button>
+            <div class="sg-output">
+              <label for="ratioSelect">화면 비율</label>
+              <select id="ratioSelect" data-key="export.ratio"><option value="4:5">4 : 5 세로</option><option value="1:1">1 : 1 정사각형</option></select>
+              <label for="pngSize">PNG 크기</label>
+              <select id="pngSize" data-key="export.png" data-num><option value="1350"></option><option value="2000"></option><option value="3000"></option></select>
+              <label for="gifSize">GIF 크기</label>
+              <select id="gifSize" data-key="export.gif" data-num><option value="0">PNG와 동일</option><option value="1280"></option><option value="1024"></option><option value="640"></option><option value="480"></option><option value="360"></option></select>
+              <label for="idleSelect">기본 GIF 동작</label>
+              <select id="idleSelect" data-key="export.idle"><option value="sway">좌우로 회전 · 4초</option><option value="spin">한 바퀴 회전 · 6초</option></select>
+              <button type="button" id="playBtn">기본 GIF 미리보기</button>
+            </div>
+            <button class="export-help-button" id="exportHelpBtn" type="button" aria-expanded="false" aria-controls="exportHelp" title="내보내기 도움말">?</button>
+            <div class="export-help" id="exportHelp" hidden><b>EXPORT</b><p>고해상도 GIF는 저장에 시간이 걸리고 파일이 커질 수 있어요.</p><p><strong>JSON</strong> 나중에 다시 불러올 수 있는 편집 데이터</p><p><strong>PNG</strong> 지금 보이는 시점 한 장. 배경 레이어를 끄면 투명 PNG</p><p><strong>GIF 기본</strong> 위에서 고른 회전 동작을 반복</p><p><strong>GIF 흔들기</strong> 흔든 뒤 입자가 가라앉을 때까지</p><p>배경 레이어를 끄면 두 GIF 모두 유리 안쪽 빈 공간까지 투명해져요.</p></div>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="layers-panel">
+        <div class="layers-title">
+          <span>ARCHIVE FORMAT　11</span>
+          <h2>SNOW GLOBE</h2>
+        </div>
+        <div class="layer-create-controls" aria-label="캐릭터 이미지 추가">
+          <button id="uploadBtn" type="button"><b>＋▧</b><span>캐릭터 1</span></button>
+          <button id="uploadBtn2" type="button"><b>＋▧</b><span>캐릭터 2</span></button>
+          <input type="file" id="imageInput" accept="image/png,image/webp,image/*" hidden>
+        </div>
+        <div class="layer-list" id="layerList" aria-live="polite"></div>
+        <div class="layer-document-controls" aria-label="템플릿 작업">
+          <button id="shakeBtn" type="button" title="워터볼 흔들기 · 미리보기를 더블클릭해도 돼요">흔들기</button>
+          <button id="resetViewBtn" type="button" title="시점을 처음 위치로">시점</button>
+          <button id="resetAllBtn" type="button" title="워터볼을 처음 상태로 초기화">템플릿 초기화</button>
+        </div>
+      </aside>
+
+      <section class="canvas-area">
+        <div class="canvas-toolbar">
+          <div class="side-switch" id="timeSwitch" aria-label="시간대"><button type="button" data-time="night">NIGHT</button><button type="button" data-time="day">DAY</button></div>
+          <div class="zoom-control" aria-label="미리보기 확대 축소">
+            <button type="button" id="zoomMinus" title="축소" aria-label="축소">−</button>
+            <input id="viewZoomRange" type="range" min="65" max="140" value="100" step="1" aria-label="미리보기 배율">
+            <button type="button" id="zoomPlus" title="확대" aria-label="확대">＋</button>
+            <label class="view-number"><input id="viewZoomInput" type="number" min="65" max="140" value="100" step="1" aria-label="배율 직접 입력"><span>%</span></label>
+            <div class="zoom-presets"><button type="button" class="zoom-preset" id="zoomFit">화면 맞춤</button></div>
+          </div>
+          <div class="rotation-control" aria-label="워터볼 돌려보기">
+            <button type="button" id="rotateLeft" title="왼쪽으로 돌리기" aria-label="왼쪽으로 돌리기">↶</button>
+            <input id="viewRotationRange" type="range" min="-180" max="180" value="0" step="1" aria-label="돌려보기 각도">
+            <button type="button" id="rotateRight" title="오른쪽으로 돌리기" aria-label="오른쪽으로 돌리기">↷</button>
+            <label class="view-number rotation-number"><input id="viewRotationInput" type="number" min="-180" max="180" value="0" step="1" aria-label="각도 직접 입력"><span>°</span></label>
+            <button type="button" id="rotateReset" title="정면으로">0°</button>
+          </div>
+          <button class="toolbar-help" type="button" title="드래그: 돌려보기 · 휠: 확대 · 더블클릭: 흔들기 · 이미지를 끌어다 놓으면 캐릭터로 세워져요" aria-label="미리보기 도움말">?</button>
+        </div>
+        <div class="stage sg-stage" id="stage">
+          <button id="quickShake" type="button">✧　흔들기</button>
+          <div class="sg-frame" id="frame">
+            <canvas id="sgCanvas" aria-label="겨울 스노우볼"></canvas>
+            <canvas id="sgCredit" aria-label="Memorial Log · by gim"></canvas>
+            <div class="sg-drop">이미지를 놓으면 캐릭터로 세워져요</div>
+            <div class="sg-loading" id="loading">스노우볼을 준비하고 있어요…</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="editor-panel">
+        <div class="panel-scroll" aria-label="속성">
+            <!-- CHARACTERS -->
+            <div class="inspector-group" data-inspector="attribution"><div id="creditSettings" style="display:flex"></div></div>
+            <div class="inspector-group" data-inspector="figure">
+              <div class="inspector-subheading"><span>CHARACTER</span><strong id="figureInspectorName">캐릭터</strong></div>
+              <div class="sg-slot-row">
+                <span class="field-label" id="slotName1">캐릭터 1</span>
+                <button class="btn secondary" type="button" data-upload-slot="0" id="slotUpload1">이미지 올리기</button>
+                <button class="text-btn" type="button" id="clearImageBtn" hidden>이미지 제거</button>
+              </div>
+              <div class="sg-slot-row">
+                <span class="field-label" id="slotName2">캐릭터 2</span>
+                <button class="btn secondary" type="button" data-upload-slot="1" id="slotUpload2">이미지 올리기</button>
+                <button class="text-btn" type="button" id="clearImageBtn2" hidden>이미지 제거</button>
+              </div>
+              <div id="printSettings"></div><p class="field-note" id="imageNote"></p>
+              <div class="range-field">
+                <span><strong>아크릴 크기</strong><output data-out="figureSize"></output></span>
+                <input type="range" aria-label="아크릴 크기" aria-describedby="figureFitNote" min="0.22" max="2.20" step="0.01" data-key="figureSize">
+                <div class="field-note" id="figureFitNote">1.40까지는 그림 전체가 보이도록 맞춰요.</div>
+                <button class="text-btn" type="button" id="fitFigureBtn" hidden>전체 맞춤으로 돌아가기</button>
+              </div>
+              <div class="range-field"><span><strong>둘 사이 간격</strong><output data-out="figureGap"></output></span><input type="range" min="0" max="0.3" step="0.005" data-key="figureGap"></div>
+              <div class="range-field"><span><strong>좌우 위치</strong><output data-out="figureX"></output></span><input type="range" min="-0.3" max="0.3" step="0.01" data-key="figureX"></div>
+              <div class="range-field"><span><strong>아크릴 높이</strong><output data-out="figureY"></output></span><input type="range" aria-label="아크릴 높이" min="-0.04" max="0.3" step="0.01" data-key="figureY"></div>
+              <div class="range-field"><span><strong>앞뒤 위치</strong><output data-out="figureZ"></output></span><input type="range" min="-0.15" max="0.35" step="0.01" data-key="figureZ"></div>
+              <div class="range-field"><span><strong>방향</strong><output data-out="figureYaw"></output></span><input type="range" min="-0.8" max="0.8" step="0.01" data-key="figureYaw"></div>
+              <div class="range-field"><span><strong>아크릴 여백</strong><output data-out="border"></output></span><input type="range" min="0.015" max="0.09" step="0.005" data-key="border"></div>
+            </div>
+
+            <!-- SCENE -->
+            <div class="inspector-group" data-inspector="scene">
+              <div class="inspector-subheading"><span>SCENE</span><strong id="sceneTitle">눈결정 · 바닥</strong></div>
+              <label class="layer-color-mode"><input type="checkbox" data-key="crystals"><span id="decorationName">눈결정 표시</span></label>
+              <div class="range-field"><span><strong id="decorationStrength">서리 농도</strong><output data-out="frostAmount" data-fmt="pct"></output></span><input type="range" min="0" max="1.6" step="0.01" data-key="frostAmount"></div>
+              <label class="layer-color-mode"><input type="checkbox" data-key="celestial"><span>초승달과 별 장식</span></label>
+              <section id="seasonColors" aria-label="겨울 색상">
+                <div class="inspector-subheading"><span>COLOR</span><strong id="paletteTitle">겨울 색상</strong></div>
+                <div data-color-list="tree"></div>
+                <div id="seasonPaint"></div>
+                <div class="sg-surface-colors" data-color-list="lake,snow"></div>
+                <details id="moreSeasonColors">
+                  <summary>물빛 · 유리 · 입자 색상</summary>
+                  <div data-color-list="water,rim,glitter"></div>
+                  <div id="seasonPowder"></div>
+                </details>
+                <button type="button" id="resetSeasonColors" title="눈결정·바닥·입자·유리·물 색을 되돌려요">겨울 색상 초기화</button>
+              </section>
+            </div>
+
+            <!-- LIGHT -->
+            <div class="inspector-group" data-inspector="light">
+              <div class="inspector-subheading"><span>LIGHT</span><strong>조명 · 렌더</strong></div>
+              <label class="field-label" for="timeSelect">시간대</label>
+              <select id="timeSelect" data-key="time"><option value="night">밤</option><option value="day">낮</option></select>
+              <div class="range-field"><span><strong>조명 밝기</strong><output data-out="sceneLight" data-fmt="pct"></output></span><input type="range" min="0.55" max="1.45" step="0.05" data-key="sceneLight" aria-label="조명 밝기"></div>
+
+              <label class="field-label" for="qualitySelect">성능</label>
+              <select id="qualitySelect" data-key="quality"><option value="auto">자동</option><option value="high">고화질</option><option value="low">가볍게 (저사양)</option></select>
+              <p class="field-note" id="qualityNote"></p>
+            </div>
+
+            <!-- GLASS -->
+            <div class="inspector-group" data-inspector="glass">
+              <div class="inspector-subheading"><span>GLASS</span><strong>유리 · 물</strong></div>
+              <div data-color-list="water,rim"></div>
+              <div class="range-field"><span><strong>유리 반사</strong><output data-out="glassGloss" data-fmt="pct"></output></span><input type="range" min="0" max="1.5" step="0.01" data-key="glassGloss" aria-label="유리 반사"></div>
+              <div class="range-field"><span><strong>물 색 농도</strong><output data-out="waterDensity" data-fmt="pct"></output></span><input type="range" min="0" max="1" step="0.01" data-key="waterDensity"></div>
+            </div>
+
+            <div class="inspector-group" data-inspector="background">
+              <div class="inspector-subheading"><span>BACKGROUND</span><strong>배경</strong></div>
+              <label class="layer-color-mode"><input type="checkbox" id="bgVisible"><span>배경 표시</span></label>
+              <label class="layer-color-mode"><input type="checkbox" data-key="bgEffects"><span>배경 효과</span></label>
+              <div class="sg-background-controls">
+                <input type="color" data-key="colors.background" aria-label="배경색">
+                <input id="bgHex" data-color-code="colors.background" type="text" aria-label="배경 색상 코드" maxlength="7" spellcheck="false" autocomplete="off">
+                <button type="button" data-reset="colors.background">원래대로</button>
+              </div>
+              <p class="field-note">배경 효과를 끄면 바닥 그림자와 빛 번짐이 사라지고, 배경은 색감 보정 없이 선택한 단색으로 유지돼요.</p>
+              <p class="field-note">배경 표시를 끄면 체크무늬 부분이 투명해져요. 다시 켜면 선택한 색이 돌아와요.</p>
+              <p class="field-note">배경을 끄면 GIF에서도 유리 안쪽의 빈 공간이 투명해져요. 유리의 부드러운 반투명 효과는 PNG에서 유지돼요.</p>
+            </div>
+
+            <!-- BASE -->
+            <div class="inspector-group" data-inspector="base">
+              <div class="inspector-subheading"><span>BASE</span><strong>받침대</strong></div>
+              <div class="sg-material" role="group" aria-label="받침대 소재">
+                <button type="button" data-finish="metal"><i></i>금속</button>
+                <button type="button" data-finish="wood"><i></i>원목</button>
+              </div>
+              <div data-color-list="base,trim" data-for-finish="metal"></div>
+              <div data-color-list="wood,woodTrim" data-for-finish="wood" hidden></div>
+              <div class="sg-surface-colors sg-engraving">
+                <div class="inspector-subheading"><span>TEXT</span><strong>각인 문구</strong></div>
+                <label class="layer-color-mode"><input type="checkbox" data-key="plate.enabled"><span>각인 보이기</span></label>
+                <label class="field-label" for="baseText">문구</label>
+                <input type="text" id="baseText" maxlength="40" data-key="plate.text" placeholder="MEMORIAL LOG">
+                <label class="field-label" for="baseSub">보조 문구</label>
+                <input type="text" id="baseSub" maxlength="40" data-key="plate.sub" placeholder="날짜 · 이름">
+                <button type="button" class="btn secondary" id="editEngraving">글꼴과 글자색 설정</button>
+              </div>
+              <div class="sg-surface-colors sg-trimmings">
+                <div class="inspector-subheading"><span>DECOR</span><strong>장식</strong></div>
+                <div class="sg-decor-options" role="group" aria-label="장식">
+                  <label class="layer-color-mode"><input type="checkbox" data-key="decor.frost"><span>서리 부조</span></label>
+                  <label class="layer-color-mode"><input type="checkbox" data-key="decor.garland"><span>솔잎 가랜드</span></label>
+                  <label class="layer-color-mode"><input type="checkbox" data-key="decor.lights"><span>전구 줄</span></label>
+                  <label class="layer-color-mode"><input type="checkbox" data-key="decor.flakes"><span>눈결정 펜던트</span></label>
+                  <label class="layer-color-mode"><input type="checkbox" data-key="decor.pearls"><span>진주 체인</span></label>
+                </div>
+                <div data-color-list="pine,berry" id="greeneryPaint" hidden></div>
+                <div data-color-list="bulb" id="bulbPaint" hidden></div>
+                <div id="bulbControl" hidden><div class="range-field"><span><strong>전구 밝기</strong><output data-out="bulbPower" data-fmt="pct"></output></span><input type="range" min="0" max="1.6" step="0.05" data-key="bulbPower" aria-label="전구 밝기"></div></div>
+                <div data-color-list="jewel" id="jewelPaint" hidden></div>
+                <div data-color-list="pearl,pearlChain" id="pearlPaint" hidden></div>
+              </div>
+            </div>
+
+            <!-- PRINT -->
+            <div class="inspector-group" data-inspector="plate">
+              <div class="inspector-subheading"><span>TEXT</span><strong>받침대 각인</strong></div>
+              <label class="layer-color-mode"><input type="checkbox" data-key="plate.enabled"><span>문구 보이기</span></label>
+              <label class="field-label" for="plateText">메인 문구</label>
+              <input type="text" id="plateText" maxlength="40" data-key="plate.text" placeholder="MEMORIAL LOG">
+              <div class="sg-font" data-plate-font="font"></div>
+              <label class="field-label" for="plateSub">보조 문구</label>
+              <input type="text" id="plateSub" maxlength="40" data-key="plate.sub" placeholder="날짜 · 이름">
+              <div class="sg-font" data-plate-font="subFont"></div>
+              <div data-color-list="plate,plateText" data-for-finish="metal"></div>
+              <div data-color-list="woodSub,woodText" data-for-finish="wood" hidden></div>
+            </div>
+
+            <!-- PARTICLES -->
+            <div class="inspector-group" data-inspector="snow">
+              <div class="inspector-subheading"><span>PARTICLES</span><strong>입자 · 은박</strong></div>
+              <div class="range-field"><span><strong id="powderLabel">눈가루 양</strong><output data-out="snowAmount" data-fmt="int"></output></span><input type="range" min="0" max="100" step="1" data-key="snowAmount"></div>
+              <div class="range-field"><span><strong id="flakeLabel">작은 눈결정 양</strong><output data-out="flakeAmount" data-fmt="int"></output></span><input type="range" min="0" max="100" step="1" data-key="flakeAmount"></div>
+              <div class="range-field"><span><strong>은박 양</strong><output data-out="glitterAmount" data-fmt="int"></output></span><input type="range" min="0" max="100" step="1" data-key="glitterAmount"></div>
+              <label class="layer-color-mode"><input type="checkbox" data-key="floaters"><span id="floatersLabel">물속에 떠 있는 눈</span></label>
+              <div id="particlePaint"></div>
+              <div data-color-list="glitter"></div>
+            </div>
+
+            <!-- GRADE -->
+            <div class="inspector-group" data-inspector="grade">
+              <div class="inspector-subheading"><span>GRADE</span><strong>색감 보정</strong></div>
+              <label class="layer-color-mode"><input type="checkbox" data-key="grade.enabled"><span>보정 켜기 (끄면 원본과 비교)</span></label>
+              <label class="field-label" for="gradePreset">프리셋</label>
+              <select id="gradePreset"></select>
+              <div class="sg-grade-panel" id="gradePanel">
+                <div class="range-field"><span><strong>밝기</strong><output data-out="grade.exposure" data-fmt="signed"></output></span><input type="range" min="-1" max="1" step="0.01" data-key="grade.exposure"></div>
+                <div class="range-field"><span><strong>대비</strong><output data-out="grade.contrast" data-fmt="signed"></output></span><input type="range" min="-1" max="1" step="0.01" data-key="grade.contrast"></div>
+                <div class="range-field"><span><strong>채도</strong><output data-out="grade.saturation" data-fmt="signed"></output></span><input type="range" min="-1" max="1" step="0.01" data-key="grade.saturation"></div>
+                <div class="range-field"><span><strong>색온도</strong><output data-out="grade.temperature" data-fmt="signed"></output></span><input type="range" min="-1" max="1" step="0.01" data-key="grade.temperature"></div>
+                <div class="range-field"><span><strong>색조</strong><output data-out="grade.tint" data-fmt="signed"></output></span><input type="range" min="-1" max="1" step="0.01" data-key="grade.tint"></div>
+                <div id="gradeColors"></div>
+                <div class="range-field"><span><strong>색 나누기</strong><output data-out="grade.split" data-fmt="signed"></output></span><input type="range" min="0" max="1" step="0.01" data-key="grade.split"></div>
+                <div class="range-field"><span><strong>바랜 느낌</strong><output data-out="grade.fade" data-fmt="signed"></output></span><input type="range" min="0" max="1" step="0.01" data-key="grade.fade"></div>
+                <div class="range-field"><span><strong>비네팅</strong><output data-out="grade.vignette" data-fmt="signed"></output></span><input type="range" min="0" max="1" step="0.01" data-key="grade.vignette"></div>
+                <div class="range-field"><span><strong>필름 그레인</strong><output data-out="grade.grain" data-fmt="signed"></output></span><input type="range" min="0" max="1" step="0.01" data-key="grade.grain"></div>
+              </div>
+            </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="sg-modal" id="progress" hidden>
+    <div class="sg-modal-card">
+      <b id="progressTitle">만드는 중</b>
+      <div class="sg-bar"><i id="progressBar"></i></div>
+      <span id="progressText">0%</span>
+      <button type="button" class="btn secondary" id="cancelExport">취소</button>
+    </div>
+  </div>
+
+  <script src="snowglobe.js?v=photo-6"></script>
+</body>
+</html>

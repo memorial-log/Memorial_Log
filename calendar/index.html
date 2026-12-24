@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@600&display=swap" media="print" onload="this.media='all'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>CALENDAR — 메모리얼 로그</title>
+  <link rel="stylesheet" href="../styles/editor.css?v=20261003-cinema-metadata">
+  <link rel="stylesheet" href="calendar.css?v=pick-2">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
+</head>
+<body>
+<div class="app-shell" id="calendar">
+  <header class="topbar">
+    <div class="brand"><h1>MEMORIAL LOG</h1><p>EDITOR</p></div>
+    <div class="panel-toggles" aria-label="편집 패널 표시">
+      <button id="toggleLayersBtn" class="icon-btn panel-toggle" aria-label="레이어 패널" title="레이어 패널">☷</button>
+      <button id="toggleInspectorBtn" class="icon-btn panel-toggle" aria-label="속성 및 달력 구성" title="속성 및 달력 구성">◫</button>
+    </div>
+    <div class="document-state"><strong id="documentName">CALENDAR</strong><span id="saveNote" role="status"></span></div>
+    <div class="top-actions">
+      <a href="../index.html" class="btn text" id="back">템플릿 선택</a>
+      <button id="darkBtn" class="btn text ui-theme-toggle">다크 모드</button>
+      <button class="btn import-json-action" id="importBtn">JSON 불러오기</button>
+      <details class="export-menu" id="exports">
+        <summary id="exportBtn">내보내기</summary>
+        <div class="export-menu-popover">
+          <button class="btn secondary" type="button" id="saveJson"><strong>JSON</strong><span>편집 데이터 저장</span></button>
+          <button class="btn secondary" type="button" id="saveCurrent"><strong>현재 면</strong><span id="currentSpec"></span></button>
+          <button class="btn primary" type="button" id="saveAll"><strong>전체 이미지</strong><span>낱장 · 탁상 목업</span></button>
+          <button class="btn secondary" type="button" id="saveZip"><strong>월간 ZIP</strong><span>1월 – 12월 낱장</span></button>
+          <button class="btn secondary" type="button" id="savePackage"><strong>게시용 ZIP</strong><span>JSON과 이미지 부품</span></button>
+          <button class="export-help-button" type="button" id="exportHelpBtn" aria-expanded="false" aria-controls="exportHelp" title="내보내기 도움말">?</button>
+          <div class="export-help" id="exportHelp" hidden><b>EXPORT</b>
+            <p><strong>JSON</strong>사진을 포함한 전체 편집 데이터</p>
+            <p><strong>현재 면</strong>지금 보는 낱장 또는 탁상 목업 PNG</p>
+            <p><strong>전체 이미지</strong>현재 페이지의 낱장과 투명 배경 탁상 목업 PNG를 ZIP으로 저장</p>
+            <p><strong>월간 ZIP</strong>월별 페이지 12장을 낱장 PNG로 저장</p>
+            <p><strong>게시용 ZIP</strong>캘린더 JSON과 사진을 분리한 묶음입니다. 다시 편집할 때는 위의 JSON을 사용하세요.</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="layers-panel" aria-label="레이어">
+      <div class="layers-title"><span>LAYERS</span><h2 id="layerFaceTitle">YEAR LAYERS</h2></div>
+      <div class="layer-create-controls">
+        <button id="addTextLayerBtn"><b>＋T</b> 텍스트</button>
+        <button id="addImageLayerBtn"><b>＋▧</b> 이미지</button>
+        <div class="shape-add-control">
+          <button id="addShapeLayerBtn" aria-expanded="false" aria-controls="shapeAddMenu"><b>＋◇</b> 도형</button>
+          <div class="shape-add-menu" id="shapeAddMenu" hidden>
+            <button data-shape="rect">사각형</button><button data-shape="ellipse">원 · 타원</button>
+            <button data-shape="triangle">삼각형</button><button data-shape="star">별</button><button data-shape="heart">하트</button>
+          </div>
+        </div>
+        <button id="addGridBtn"><b>＋▦</b> 날짜표</button>
+      </div>
+      <div class="layout-preset-controls" id="layoutPresetControls">
+        <div class="calendar-choice">
+          <div><strong>레이아웃</strong><small id="layoutName"></small></div>
+          <button id="browseLayouts" aria-label="레이아웃 고르기" aria-haspopup="dialog" aria-controls="layouts">고르기</button>
+        </div>
+        <div class="calendar-choice" id="pageStyle">
+          <div><strong>페이지 스타일</strong><small id="styleName"></small></div>
+          <button id="browseStyles" aria-label="페이지 스타일 고르기" aria-haspopup="dialog" aria-controls="styleGallery">고르기</button>
+        </div>
+        <div id="allMonthActions" hidden>
+          <select id="allMonthScope" aria-label="모든 달에 적용할 항목">
+            <option value="layout">배치만</option><option value="style">스타일만</option><option value="both">배치와 스타일</option>
+          </select>
+          <button id="applyAllMonthsBtn" title="각 달의 사진은 유지됩니다.">모든 달에 적용</button>
+        </div>
+      </div>
+      <div class="layer-list" id="layerList"></div>
+      <div class="layer-order-controls" aria-label="레이어 순서">
+        <button id="layerBottom" title="맨 뒤로" aria-label="맨 뒤로">⇊</button>
+        <button id="layerBackward" title="한 단계 뒤로" aria-label="한 단계 뒤로">↓</button>
+        <button id="layerForward" title="한 단계 앞으로" aria-label="한 단계 앞으로">↑</button>
+        <button id="layerTop" title="맨 앞으로" aria-label="맨 앞으로">⇈</button>
+      </div>
+      <div class="layer-document-controls">
+        <button id="duplicateLayerBtn" title="Ctrl+D">복제</button><button id="deleteLayerBtn" title="Delete">삭제</button>
+        <button id="resetTemplateBtn">템플릿 초기화</button>
+      </div>
+    </aside>
+    <section class="canvas-area" id="work">
+      <div class="canvas-toolbar">
+        <div class="side-switch" id="view"><button data-val="sheet">낱장</button><button data-val="desk">탁상 목업</button></div>
+        <div class="history-control"><button class="toolbar-tool history-tool" id="undo" aria-label="실행 취소" title="실행 취소 (Ctrl+Z)">↩</button><button class="toolbar-tool history-tool" id="redo" aria-label="다시 실행" title="다시 실행 (Ctrl+Shift+Z)">↪</button></div>
+        <div class="layout-control">
+          <button class="toolbar-tool tool-mode snap-toggle" id="snapToggle" title="격자에 맞추기" aria-pressed="false">GRID</button>
+          <button class="toolbar-tool tool-mode smart-snap-toggle" id="objectSnapBtn" title="근처 레이어에 맞추기" aria-pressed="false">OBJ</button>
+          <button class="toolbar-tool tool-mode smart-snap-toggle" id="centerSnapBtn" title="용지 중앙에 맞추기" aria-pressed="false">CNTR</button>
+          <button class="toolbar-tool" id="resetPlacementBtn" title="기본 레이어 위치 복원">위치</button>
+        </div>
+        <div class="zoom-control">
+          <button id="less" aria-label="축소">−</button><button id="more" aria-label="확대">＋</button>
+          <label class="view-number"><input type="number" id="viewZoomInput" min="25" max="500" aria-label="배율"><span>%</span></label>
+          <button id="fit">화면 맞춤</button>
+        </div>
+      </div>
+      <div id="viewport"><div id="paper">
+        <canvas id="preview" aria-label="달력 미리보기"></canvas>
+        <div id="bounds" hidden><i data-dir="nw"></i><i data-dir="ne"></i><i data-dir="sw"></i><i data-dir="se"></i><i data-dir="rotate"></i></div>
+      </div></div>
+      <footer><span id="pageNote"></span><span id="gestures"></span></footer>
+      <output id="notice" role="status"></output>
+    </section>
+    <aside class="editor-panel" id="options" aria-label="속성 및 달력 구성">
+      <nav class="tabs"><button data-tab="props">PROPERTIES</button><button data-tab="config" class="active">달력 구성</button></nav>
+      <div class="panel-scroll" id="scroll">
+        <div id="props" hidden>
+          <section id="deskSection" hidden>
+            <h3>탁상 목업</h3><div id="deskFields"></div>
+          </section>
+          <div class="empty-inspector" id="empty"><span>NO SELECTION</span><p>낱장에서 편집할 요소를 누르거나 왼쪽에서 레이어를 선택하세요.</p></div>
+          <div id="inspector"></div>
+        </div>
+        <div id="config">
+
+          <section>
+            <h3><small>CALENDAR</small>달력 구성</h3>
+            <div id="yearRow"><button id="yearPrev" aria-label="이전 연도">‹</button>
+              <input id="year" aria-label="연도" type="number" min="1000" max="9999" inputmode="numeric">
+              <button id="yearNext" aria-label="다음 연도">›</button>
+            </div>
+            <div class="pair" id="format"><button data-val="year">연간</button><button data-val="month">월간</button></div>
+            <span class="hint">월별 페이지 열기</span>
+            <div id="months" aria-label="월간 페이지 선택"></div>
+            <div id="displayDate" hidden>
+              <div class="dateHead"><strong>스타일 유지하고 날짜 변경</strong><button class="text-btn" id="resetDate">원래대로</button></div>
+              <div class="pair"><select id="displayMonth" aria-label="표시할 월"></select><select id="displayDay" aria-label="강조할 날짜"></select></div>
+              <p class="hint" id="dateHint"></p>
+            </div>
+            <div id="layoutOptions" hidden>
+              <label class="field" id="orderField">월 순서<select id="posterOrder">
+                <option value="around">왼쪽부터 U자</option><option value="rows">가로 순서</option>
+              </select></label>
+              <label class="field" id="insetsField">월별 사진과 제목 띠<input id="monthInsets" type="checkbox"></label>
+              <label class="field" id="sideField">사진 위치<select id="albumSide">
+                <option value="right">오른쪽</option><option value="left">왼쪽</option>
+              </select></label>
+            </div>
+            <label class="field" id="blueField" hidden>연도 엠블럼<select id="blueEmblem">
+              <option value="postage">우표</option><option value="stars">별자리</option>
+              <option value="orbit" hidden>기존 궤도</option>
+            </select></label>
+            <div id="photoActions">
+              <button id="annualPhoto">연간 사진 넣기</button>
+              <button id="monthPhoto" hidden>이달 사진 넣기</button>
+              <button id="uploadMany" title="파일명 순으로 1월부터 한 장씩 넣습니다">월별 사진 일괄 넣기</button>
+            </div>
+            <button id="uploadStickers" hidden>연간 월별 사진 12장 넣기</button>
+            <button id="uploadSignal" hidden>이달 9칸 채우기</button>
+            <p id="signalHint" class="hint" hidden>최대 9장을 파일명 순으로 왼쪽 위부터 채워요. 한 칸만 바꾸려면 사진을 두 번 누르세요.</p>
+            <p id="uploadHint" class="hint" hidden>점이 표시된 달에는 직접 넣은 사진이 있어요.</p>
+          </section>
+
+          <section>
+            <h3><small>WEEK</small>요일 설정</h3>
+            <label class="field">한 주의 시작<select id="week"><option value="0">일요일</option><option value="1">월요일</option></select></label>
+            <label class="field">표기 언어<select id="language"><option value="en">English</option><option value="ko">한국어</option></select></label>
+            <div class="pair" id="basis"><button data-val="auto">실제 달력</button><button data-val="manual">기준일 지정</button></div>
+            <div id="anchorFields" hidden>
+              <div class="trio"><select id="baseMonth" aria-label="기준 월"></select><select id="baseDay" aria-label="기준 일"></select><select id="baseWeekday" aria-label="기준 요일"></select></div>
+              <button id="applyAnchor">이 날짜를 기준으로 한 해 맞추기</button>
+            </div>
+            <p id="anchorNote" class="hint"></p>
+          </section>
+          <section>
+            <h3>요일별 색상<button class="text-btn" id="resetDays">초기화</button></h3>
+            <div id="dayChips"></div>
+            <div id="dayColor"></div>
+            <div class="pair"><button id="weekend">일요일 빨강 · 토요일 파랑</button><button id="inheritDay">기본색</button></div>
+          </section>
+          <section>
+            <h3>기념일 <button id="newEvent">＋ 추가</button></h3>
+            <div id="eventList"></div>
+            <button id="clearMarks" class="text-btn" hidden></button>
+            <p class="hint">낱장의 날짜를 눌러 추가하거나 수정할 수 있어요.</p>
+          </section>
+          <section id="theme">
+            <h3><small>THEME</small>공통 배색</h3>
+            <label class="field">페이지별 배색 사용<input id="autoPalette" type="checkbox"></label>
+            <p class="hint">아래 색을 바꾸면 모든 페이지에 같은 배색을 적용해요.</p>
+            <div id="palette"></div><div id="inkFields"></div>
+            <label class="field">종이 질감<input id="grain" type="checkbox"></label>
+          </section>
+
+        </div>
+        <div id="compactActions"><a href="../index.html">템플릿 선택</a><button id="mobileTheme">다크 모드</button></div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="layouts" aria-labelledby="layoutTitle">
+    <div class="layout-head"><h2 id="layoutTitle">레이아웃 고르기</h2><button id="closeLayouts" aria-label="닫기">×</button></div>
+    <label class="layout-pref"><input type="checkbox" id="nativeLayout"> 레이아웃의 기본 글꼴과 배색도 함께 적용</label>
+    <div id="layoutBody"><div id="layoutCards"></div><div id="layoutStage"><canvas id="layoutProof" aria-label="현재 달력에 적용한 모습"></canvas></div></div>
+    <footer><strong id="layoutLabel"></strong><button id="cancelLayout">취소</button><button class="primary" id="applyLayoutChoice">레이아웃 적용</button></footer>
+  </dialog>
+  <dialog id="styleGallery" aria-labelledby="styleHeading">
+    <header>
+      <h2 id="styleHeading">페이지 스타일 고르기</h2>
+      <button id="closeStyles" aria-label="닫기">×</button>
+    </header>
+    <div id="styleBody">
+      <div id="styleLibrary">
+        <div id="styleTabs" role="group" aria-label="스타일 종류">
+          <button data-category="set">전체 스타일</button>
+          <button data-category="textStyle">제목·문구</button><button data-category="dateStyle">날짜표</button>
+          <button data-category="paletteStyle">배색</button><button data-category="fonts">글꼴</button>
+        </div>
+        <label id="previewFontField" hidden>글꼴을 바꿀 부분
+          <select id="previewFontTarget">
+            <option value="titleFace">제목·문구</option><option value="numberFace">날짜 숫자</option>
+            <option value="weekdayFace">요일</option><option value="monthFace">표 안 월 이름</option>
+          </select>
+        </label>
+        <div id="styleCards" role="group" aria-label="스타일 견본"></div>
+      </div>
+      <div id="styleProof">
+        <div id="styleStage"><canvas id="styleSheet" aria-label="현재 달력에 적용한 모습"></canvas></div>
+        <div id="styleCaption"><strong id="stylePage"></strong><span id="styleSelection" aria-live="polite"></span></div>
+      </div>
+    </div>
+    <footer>
+      <button id="originalStyle">기본 스타일</button>
+      <button id="resetStylePreview">변경 전으로</button>
+      <span id="styleHint" class="hint"></span>
+      <button id="cancelStyles">취소</button>
+      <button id="applyStyles" class="primary">적용</button>
+    </footer>
+  </dialog>
+  <dialog id="eventDialog" aria-labelledby="eventTitle">
+    <form id="eventForm">
+      <h2 id="eventTitle">기념일 추가</h2>
+      <div class="trio"><strong id="eventYear"></strong><select id="eventMonth" aria-label="기념일 월"></select><select id="eventDay" aria-label="기념일 일"></select></div>
+      <input type="text" id="eventName" aria-label="기념일 이름" maxlength="36" placeholder="기념일 이름 (선택)">
+      <div id="eventTone"></div>
+      <p class="hint">연간 달력은 동그라미로, 월간 달력은 이름과 함께 표시해요.</p>
+      <div class="buttons"><button type="button" id="removeEvent">삭제</button><button type="button" id="cancelEvent">취소</button><button type="submit" class="primary">저장</button></div>
+    </form>
+  </dialog>
+
+  <input id="inputJson" type="file" hidden accept="application/json,.json">
+  <input id="inputImage" type="file" hidden accept="image/png,image/jpeg,image/webp">
+  <input id="inputMany" type="file" multiple hidden accept="image/png,image/jpeg,image/webp">
+</div>
+<script src="../scripts/memorial-credit.js?v=6"></script>
+<script src="zip.js?v=1"></script>
+<script src="typography.js?v=nine-4"></script>
+<script src="collection.js?v=photo-2"></script>
+<script src="print.js?v=crop-1"></script>
+<script src="desk.js?v=studio-3"></script>
+<script src="photo.js?v=6"></script>
+<script src="project.js?v=layer-2"></script>
+<script src="style-gallery.js?v=pick-2"></script>
+<script src="calendar.js?v=pick-2"></script>
+</body>
+</html>
+
+

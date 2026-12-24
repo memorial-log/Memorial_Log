@@ -2206,7 +2206,7 @@
     bookEntry.hidden = !isTemplateId("book");
     if (bookEntry.hidden) bookEntry.style.display = "none";
   }
-  var templateTotal = $$("[data-start-template]").filter(function (entry) { return !entry.hidden; }).length;
+  var templateTotal = $$("[data-start-template], .entry-card-link").filter(function (entry) { return !entry.hidden; }).length;
   $("#templateCount").textContent = String(templateTotal).padStart(2, "0") + " TEMPLATES";
 
   function clone(value) {
